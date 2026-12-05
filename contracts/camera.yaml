@@ -1,0 +1,130 @@
+openapi: 3.1.0
+info:
+  title: Camera service
+  version: 0.1.0
+  description: |
+    Serves camera frames. In `replay` mode the frames come from a fixed, labeled test image set
+    (deterministic, used in SIL and HIL); in `live` mode from the USB camera (system test).
+    Frames are always JPEG.
+servers:
+  - url: http://localhost:8001
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness and readiness
+      responses:
+        "200":
+          description: Service is ready to serve frames
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "503":
+          description: Not ready (e.g. camera device not available)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+  /frame:
+    get:
+      operationId: getNextFrame
+      summary: Next frame
+      description: |
+        `live`: the most recent camera frame. `replay`: the next image of the set, wrapping
+        around after the last one.
+      responses:
+        "200":
+          description: JPEG frame
+          headers:
+            X-Frame-Id: { $ref: "#/components/headers/FrameId" }
+            X-Frame-Timestamp: { $ref: "#/components/headers/FrameTimestamp" }
+          content:
+            image/jpeg:
+              schema: { type: string, contentMediaType: image/jpeg }
+        "503":
+          description: No frame available
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /frames:
+    get:
+      operationId: listFrames
+      summary: List replay frames
+      description: Ids of all frames in the replay set, in replay order. Empty in `live` mode.
+      responses:
+        "200":
+          description: Frame ids
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [mode, frames]
+                properties:
+                  mode: { $ref: "#/components/schemas/Mode" }
+                  frames:
+                    type: array
+                    items: { $ref: "#/components/schemas/FrameId" }
+  /frames/{frame_id}:
+    get:
+      operationId: getFrame
+      summary: A specific replay frame
+      description: Lets tests fetch exactly the image whose ground-truth labels they check.
+      parameters:
+        - name: frame_id
+          in: path
+          required: true
+          schema: { $ref: "#/components/schemas/FrameId" }
+      responses:
+        "200":
+          description: JPEG frame
+          headers:
+            X-Frame-Id: { $ref: "#/components/headers/FrameId" }
+            X-Frame-Timestamp: { $ref: "#/components/headers/FrameTimestamp" }
+          content:
+            image/jpeg:
+              schema: { type: string, contentMediaType: image/jpeg }
+        "404":
+          description: Unknown frame id, or service is in `live` mode
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+components:
+  headers:
+    FrameId:
+      description: Frame id (`replay`) or `live-<sequence number>` (`live`)
+      schema: { $ref: "#/components/schemas/FrameId" }
+    FrameTimestamp:
+      description: Capture time (`live`) or serve time (`replay`), RFC 3339
+      schema: { type: string, format: date-time }
+  schemas:
+    Mode:
+      type: string
+      enum: [replay, live]
+    FrameId:
+      type: string
+      pattern: "^[A-Za-z0-9._-]+$"
+      examples: [street_01, live-1042]
+    Health:
+      type: object
+      required: [status, mode]
+      properties:
+        status: { type: string, enum: [ok, unavailable] }
+        mode: { $ref: "#/components/schemas/Mode" }
+        source:
+          type: string
+          description: Replay folder or video device
+          examples: [/data/images, /dev/video0]
+        frame_count:
+          type: integer
+          minimum: 0
+          description: Number of replay frames (`replay`) or frames captured so far (`live`)
+        resolution:
+          type: string
+          pattern: "^[0-9]+x[0-9]+$"
+          description: Capture resolution (`live` only)
+        version: { type: string }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        detail: { type: string }

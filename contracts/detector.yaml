@@ -1,0 +1,212 @@
+openapi: 3.1.0
+info:
+  title: Detector service
+  version: 0.1.0
+  description: |
+    Object detection on JPEG images. The system under test.
+    The same API is served by both inference backends (`onnxruntime-cpu` in SIL,
+    `tensorrt` on the Jetson in HIL), so tests run unchanged against either.
+    Box coordinates are normalized to 0..1 so results compare across image sizes.
+servers:
+  - url: http://localhost:8002
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness and readiness
+      description: Ready only once the model is loaded (and, for TensorRT, the engine is built).
+      responses:
+        "200":
+          description: Ready
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "503":
+          description: Not ready yet (model loading or engine building)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+  /info:
+    get:
+      operationId: getInfo
+      summary: Model and backend details
+      responses:
+        "200":
+          description: Model metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Info" }
+  /detect:
+    post:
+      operationId: detect
+      summary: Detect objects in an uploaded image
+      parameters:
+        - $ref: "#/components/parameters/MinScore"
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema: { type: string, contentMediaType: image/jpeg }
+      responses:
+        "200":
+          description: Detections
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DetectionResult" }
+        "400":
+          description: Body is not a decodable JPEG
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "503":
+          description: Not ready
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+  /detect/camera:
+    post:
+      operationId: detectFromCamera
+      summary: Fetch a frame from the camera service and detect objects in it
+      description: |
+        The detector pulls the frame itself, like the deployed system would. Without `frame_id`
+        it takes the camera's next frame; with `frame_id` a specific replay frame.
+      parameters:
+        - $ref: "#/components/parameters/MinScore"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                frame_id:
+                  type: string
+                  pattern: "^[A-Za-z0-9._-]+$"
+                  examples: [street_01]
+      responses:
+        "200":
+          description: Detections, including the frame id and fetch time
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/DetectionResult" }
+        "404":
+          description: Camera does not know the requested frame id
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "502":
+          description: Camera service unreachable or returned an error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "503":
+          description: Not ready
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+components:
+  parameters:
+    MinScore:
+      name: min_score
+      in: query
+      required: false
+      description: Drop detections below this score (default from service configuration)
+      schema: { type: number, minimum: 0, maximum: 1 }
+  schemas:
+    Backend:
+      type: string
+      enum: [onnxruntime-cpu, tensorrt]
+    Health:
+      type: object
+      required: [status, backend]
+      properties:
+        status: { type: string, enum: [ok, loading, error] }
+        backend: { $ref: "#/components/schemas/Backend" }
+        detail: { type: string }
+        version: { type: string }
+    Info:
+      type: object
+      required: [backend, model, input_size, classes]
+      properties:
+        backend: { $ref: "#/components/schemas/Backend" }
+        precision:
+          type: string
+          enum: [fp32, fp16]
+        model:
+          type: object
+          required: [name, sha256]
+          properties:
+            name: { type: string }
+            sha256: { type: string, pattern: "^[a-f0-9]{64}$" }
+        input_size:
+          type: array
+          description: Model input [width, height] in pixels
+          items: { type: integer, minimum: 1 }
+          minItems: 2
+          maxItems: 2
+        classes:
+          type: array
+          items: { type: string }
+        versions:
+          type: object
+          description: Library versions (onnxruntime, tensorrt, cuda, ...)
+          additionalProperties: { type: string }
+    Box:
+      type: object
+      description: Normalized corner coordinates, 0..1, origin top left
+      required: [x1, y1, x2, y2]
+      properties:
+        x1: { type: number, minimum: 0, maximum: 1 }
+        y1: { type: number, minimum: 0, maximum: 1 }
+        x2: { type: number, minimum: 0, maximum: 1 }
+        y2: { type: number, minimum: 0, maximum: 1 }
+    Detection:
+      type: object
+      required: [label, class_id, score, box]
+      properties:
+        label: { type: string, examples: [car] }
+        class_id: { type: integer, minimum: 0 }
+        score: { type: number, minimum: 0, maximum: 1 }
+        box: { $ref: "#/components/schemas/Box" }
+    Timing:
+      type: object
+      description: Milliseconds, measured inside the service
+      required: [preprocess_ms, inference_ms, postprocess_ms, total_ms]
+      properties:
+        fetch_ms:
+          type: number
+          minimum: 0
+          description: Time to get the frame from the camera (`/detect/camera` only)
+        preprocess_ms: { type: number, minimum: 0 }
+        inference_ms: { type: number, minimum: 0 }
+        postprocess_ms: { type: number, minimum: 0 }
+        total_ms: { type: number, minimum: 0 }
+    DetectionResult:
+      type: object
+      required: [detections, counts, image, timing, backend]
+      properties:
+        frame_id:
+          type: string
+          description: Camera frame id (`/detect/camera` only)
+        detections:
+          type: array
+          items: { $ref: "#/components/schemas/Detection" }
+        counts:
+          type: object
+          description: Number of detections per label
+          additionalProperties: { type: integer, minimum: 0 }
+          examples: [{ car: 2, person: 1 }]
+        image:
+          type: object
+          required: [width, height]
+          properties:
+            width: { type: integer, minimum: 1 }
+            height: { type: integer, minimum: 1 }
+        timing: { $ref: "#/components/schemas/Timing" }
+        backend: { $ref: "#/components/schemas/Backend" }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: { type: string }
+        detail: { type: string }
