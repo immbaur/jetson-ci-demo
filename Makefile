@@ -2,6 +2,11 @@
 .DEFAULT_GOAL := help
 UV ?= uv
 
+# YOLOX-S, official ONNX export (Apache-2.0), pinned by hash
+MODEL_URL    := https://github.com/Megvii-BaseDetection/YOLOX/releases/download/0.1.1rc0/yolox_s.onnx
+MODEL_SHA256 := c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063
+MODEL        := models/yolox_s.onnx
+
 .PHONY: help
 help: ## List targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-18s %s\n", $$1, $$2}'
@@ -9,6 +14,15 @@ help: ## List targets
 .PHONY: setup
 setup: ## Create the dev environment (.venv, Python 3.12)
 	$(UV) sync --python 3.12
+
+.PHONY: model
+model: $(MODEL) ## Download the detection model (hash-checked)
+
+$(MODEL):
+	mkdir -p $(dir $@)
+	curl -fsSL -o $@.tmp $(MODEL_URL)
+	echo "$(MODEL_SHA256)  $@.tmp" | shasum -a 256 -c -
+	mv $@.tmp $@
 
 .PHONY: lint
 lint: ## Ruff lint + format check, OpenAPI spec validation

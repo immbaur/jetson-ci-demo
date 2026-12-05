@@ -1,0 +1,538 @@
+{
+ "road_01": {
+  "source": {
+   "dataset": "COCO val2017",
+   "coco_id": 423519,
+   "flickr_url": "http://farm4.staticflickr.com/3754/10191731076_ac8f52461a_z.jpg",
+   "license": "Attribution License",
+   "license_url": "http://creativecommons.org/licenses/by/2.0/"
+  },
+  "width": 460,
+  "height": 640,
+  "objects": [
+   {
+    "label": "bus",
+    "box": [
+     0.0311,
+     0.3559,
+     0.9773,
+     0.828
+    ],
+    "required": true
+   }
+  ]
+ },
+ "road_02": {
+  "source": {
+   "dataset": "COCO val2017",
+   "coco_id": 252219,
+   "flickr_url": "http://farm4.staticflickr.com/3446/3232237447_13d84bd0a1_z.jpg",
+   "license": "Attribution License",
+   "license_url": "http://creativecommons.org/licenses/by/2.0/"
+  },
+  "width": 640,
+  "height": 428,
+  "objects": [
+   {
+    "label": "person",
+    "box": [
+     0.5098,
+     0.4079,
+     0.6211,
+     0.8687
+    ],
+    "required": true
+   },
+   {
+    "label": "person",
+    "box": [
+     0.0153,
+     0.3903,
+     0.2058,
+     0.9194
+    ],
+    "required": true
+   },
+   {
+    "label": "person",
+    "box": [
+     0.7976,
+     0.4002,
+     0.9908,
+     0.9043
+    ],
+    "required": true
+   },
+   {
+    "label": "traffic light",
+    "box": [
+     0.5267,
+     0.1031,
+     0.6225,
+     0.2366
+    ],
+    "required": true
+   }
+  ]
+ },
+ "road_03": {
+  "source": {
+   "dataset": "COCO val2017",
+   "coco_id": 181816,
+   "flickr_url": "http://farm9.staticflickr.com/8031/7978704233_c38f174e37_z.jpg",
+   "license": "Attribution License",
+   "license_url": "http://creativecommons.org/licenses/by/2.0/"
+  },
+  "width": 640,
+  "height": 480,
+  "objects": [
+   {
+    "label": "car",
+    "box": [
+     0.4312,
+     0.1322,
+     0.9966,
+     0.3693
+    ],
+    "required": true
+   },
+   {
+    "label": "car",
+    "box": [
+     0.408,
+     0.1177,
+     0.4914,
+     0.1703
+    ],
+    "required": false
+   },
+   {
+    "label": "person",
+    "box": [
+     0.0124,
+     0.0573,
+     0.0426,
+     0.1798
+    ],
+    "required": false
+   },
+   {
+    "label": "person",
+    "box": [
+     0.2839,
+     0.1596,
+     0.483,
+     0.9703
+    ],
+    "required": true
+   },
+   {
+    "label": "person",
+    "box": [
+     0.1809,
+     0.058,
+     0.2022,
+     0.1419
+    ],
+    "required": false
+   }
+  ]
+ },
+ "road_04": {
+  "source": {
+   "dataset": "COCO val2017",
+   "coco_id": 297343,
+   "flickr_url": "http://farm5.staticflickr.com/4045/4693556483_48778c7494_z.jpg",
+   "license": "Attribution License",
+   "license_url": "http://creativecommons.org/licenses/by/2.0/"
+  },
+  "width": 640,
+  "height": 432,
+  "objects": [
+   {
+    "label": "stop sign",
+    "box": [
+     0.0926,
+     0.3581,
+     0.3893,
+     0.8023
+    ],
+    "required": true
+   }
+  ]
+ },
+ "road_05": {
+  "source": {
+   "dataset": "COCO val2017",
+   "coco_id": 227511,
+   "flickr_url": "http://farm4.staticflickr.com/3035/2569060763_a6f46a570d_z.jpg",
+   "license": "Attribution License",
+   "license_url": "http://creativecommons.org/licenses/by/2.0/"
+  },
+  "width": 500,
+  "height": 375,
+  "objects": [
+   {
+    "label": "car",
+    "box": [
+     0.1315,
+     0.765,
+     0.4524,
+     1.0
+    ],
+    "required": true
+   },
+   {
+    "label": "car",
+    "box": [
+     0.45,
+     0.6972,
+     0.5359,
+     0.7852
+    ],
+    "required": false
+   },
+   {
+    "label": "car",
+    "box": [
+     0.3135,
+     0.6852,
+     0.3506,
+     0.7214
+    ],
+    "required": false
+   },
+   {
+    "label": "car",
+    "box": [
+     0.4805,
+     0.6892,
+     0.5424,
+     0.7603
+    ],
+    "required": false
+   },
+   {
+    "label": "car",
+    "box": [
+     0.3653,
+     0.6896,
+     0.3908,
+     0.7144
+    ],
+    "required": false
+   },
+   {
+    "label": "car",
+    "box": [
+     0.2763,
+     0.6956,
+     0.3068,
+     0.717
+    ],
+    "required": false
+   }
+  ]
+ },
+ "road_06": {
+  "source": {
+   "dataset": "COCO val2017",
+   "coco_id": 343934,
+   "flickr_url": "http://farm6.staticflickr.com/5339/10051858643_11783d3e9f_z.jpg",
+   "license": "Attribution License",
+   "license_url": "http://creativecommons.org/licenses/by/2.0/"
+  },
+  "width": 640,
+  "height": 480,
+  "objects": [
+   {
+    "label": "motorcycle",
+    "box": [
+     0.2737,
+     0.366,
+     0.7753,
+     0.866
+    ],
+    "required": true
+   }
+  ]
+ },
+ "road_07": {
+  "source": {
+   "dataset": "COCO val2017",
+   "coco_id": 309173,
+   "flickr_url": "http://farm4.staticflickr.com/3121/2718413687_abbbf4987e_z.jpg",
+   "license": "Attribution License",
+   "license_url": "http://creativecommons.org/licenses/by/2.0/"
+  },
+  "width": 335,
+  "height": 500,
+  "objects": [
+   {
+    "label": "stop sign",
+    "box": [
+     0.1849,
+     0.0642,
+     0.9513,
+     0.7061
+    ],
+    "required": true
+   },
+   {
+    "label": "person",
+    "box": [
+     0.2421,
+     0.7435,
+     0.3242,
+     0.834
+    ],
+    "required": false
+   }
+  ]
+ },
+ "road_08": {
+  "source": {
+   "dataset": "COCO val2017",
+   "coco_id": 571264,
+   "flickr_url": "http://farm9.staticflickr.com/8012/6988704388_144a769946_z.jpg",
+   "license": "Attribution License",
+   "license_url": "http://creativecommons.org/licenses/by/2.0/"
+  },
+  "width": 640,
+  "height": 426,
+  "objects": [
+   {
+    "label": "motorcycle",
+    "box": [
+     0.0968,
+     0.1994,
+     0.5137,
+     0.9377
+    ],
+    "required": true
+   },
+   {
+    "label": "person",
+    "box": [
+     0.4143,
+     0.0697,
+     0.6492,
+     0.9124
+    ],
+    "required": true
+   }
+  ]
+ },
+ "road_09": {
+  "source": {
+   "dataset": "COCO val2017",
+   "coco_id": 365655,
+   "flickr_url": "http://farm4.staticflickr.com/3788/9708425604_ea76a33375_z.jpg",
+   "license": "Attribution License",
+   "license_url": "http://creativecommons.org/licenses/by/2.0/"
+  },
+  "width": 640,
+  "height": 427,
+  "objects": [
+   {
+    "label": "bus",
+    "box": [
+     0.0706,
+     0.3773,
+     0.7138,
+     0.7444
+    ],
+    "required": true
+   },
+   {
+    "label": "person",
+    "box": [
+     0.8495,
+     0.5957,
+     0.8646,
+     0.6692
+    ],
+    "required": false
+   }
+  ]
+ },
+ "road_10": {
+  "source": {
+   "dataset": "COCO val2017",
+   "coco_id": 242287,
+   "flickr_url": "http://farm3.staticflickr.com/2626/4072194513_edb6acfb2b_z.jpg",
+   "license": "Attribution License",
+   "license_url": "http://creativecommons.org/licenses/by/2.0/"
+  },
+  "width": 426,
+  "height": 640,
+  "objects": [
+   {
+    "label": "bicycle",
+    "box": [
+     0.0451,
+     0.5987,
+     0.7834,
+     0.9807
+    ],
+    "required": true
+   }
+  ]
+ },
+ "road_11": {
+  "source": {
+   "dataset": "COCO val2017",
+   "coco_id": 542625,
+   "flickr_url": "http://farm8.staticflickr.com/7415/9089660689_e77a462f81_z.jpg",
+   "license": "Attribution License",
+   "license_url": "http://creativecommons.org/licenses/by/2.0/"
+  },
+  "width": 640,
+  "height": 480,
+  "objects": [
+   {
+    "label": "car",
+    "box": [
+     0.5865,
+     0.3075,
+     0.7685,
+     0.4378
+    ],
+    "required": true
+   },
+   {
+    "label": "car",
+    "box": [
+     0.1306,
+     0.3795,
+     0.2079,
+     0.4599
+    ],
+    "required": false
+   },
+   {
+    "label": "truck",
+    "box": [
+     0.0034,
+     0.0023,
+     0.2275,
+     0.7416
+    ],
+    "required": true
+   },
+   {
+    "label": "traffic light",
+    "box": [
+     0.2166,
+     0.1242,
+     0.2326,
+     0.1812
+    ],
+    "required": false
+   },
+   {
+    "label": "traffic light",
+    "box": [
+     0.5816,
+     0.0238,
+     0.607,
+     0.0491
+    ],
+    "required": false
+   },
+   {
+    "label": "traffic light",
+    "box": [
+     0.6418,
+     0.009,
+     0.6691,
+     0.0318
+    ],
+    "required": false
+   },
+   {
+    "label": "car",
+    "box": [
+     0.4749,
+     0.1813,
+     0.494,
+     0.1998
+    ],
+    "required": false
+   },
+   {
+    "label": "traffic light",
+    "box": [
+     0.747,
+     0.1692,
+     0.7647,
+     0.209
+    ],
+    "required": false
+   },
+   {
+    "label": "car",
+    "box": [
+     0.813,
+     0.3125,
+     1.0,
+     0.4754
+    ],
+    "required": true
+   },
+   {
+    "label": "car",
+    "box": [
+     0.448,
+     0.4623,
+     1.0,
+     0.9974
+    ],
+    "required": true
+   },
+   {
+    "label": "car",
+    "box": [
+     0.9751,
+     0.3807,
+     1.0,
+     0.4662
+    ],
+    "required": false
+   }
+  ]
+ },
+ "road_12": {
+  "source": {
+   "dataset": "COCO val2017",
+   "coco_id": 415536,
+   "flickr_url": "http://farm9.staticflickr.com/8193/8395338258_0f5e408112_z.jpg",
+   "license": "Attribution License",
+   "license_url": "http://creativecommons.org/licenses/by/2.0/"
+  },
+  "width": 640,
+  "height": 480,
+  "objects": [
+   {
+    "label": "bus",
+    "box": [
+     0.4045,
+     0.3618,
+     0.5966,
+     0.6607
+    ],
+    "required": true
+   },
+   {
+    "label": "person",
+    "box": [
+     0.4329,
+     0.4712,
+     0.4712,
+     0.5206
+    ],
+    "required": false
+   }
+  ]
+ }
+}
