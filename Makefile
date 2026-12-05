@@ -30,6 +30,22 @@ lint: ## Ruff lint + format check, OpenAPI spec validation
 	$(UV) run ruff format --check .
 	$(UV) run python tools/validate_contracts.py
 
+.PHONY: unit
+unit: ## Unit tests of both services (no services running)
+	$(UV) run pytest
+
+.PHONY: sil
+sil: ## SIL: camera (replay) + detector (CPU) in Docker, then the test suite
+	deploy/run_suite.sh sil
+
+.PHONY: sil-local
+sil-local: model ## SIL without Docker: services as local processes
+	deploy/run_local.sh
+
+.PHONY: hil
+hil: ## HIL (on the Jetson): camera (replay) + detector (TensorRT on GPU), then the test suite
+	deploy/run_suite.sh hil
+
 .PHONY: format
 format: ## Auto-format the code
 	$(UV) run ruff format .

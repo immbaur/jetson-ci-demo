@@ -1,0 +1,21 @@
+# SIL: camera replays the labeled test set, detector runs ONNX Runtime on CPU.
+# IMAGE_TAG selects the images (commit SHA in CI); `--build` builds them locally instead.
+name: jetson-ci-sil
+services:
+  camera:
+    image: ${REGISTRY:-ghcr.io/immbaur/jetson-ci-demo}/camera:${IMAGE_TAG:-local}
+    build: { context: .., dockerfile: camera/Dockerfile }
+    environment:
+      CAMERA_MODE: replay
+    volumes:
+      - ../testdata/images:/data/images:ro
+    ports: ["8001:8001"]
+  detector:
+    image: ${REGISTRY:-ghcr.io/immbaur/jetson-ci-demo}/detector-cpu:${IMAGE_TAG:-local}
+    build: { context: .., dockerfile: detector/Dockerfile, target: cpu }
+    environment:
+      DETECTOR_BACKEND: onnxruntime-cpu
+      CAMERA_URL: http://camera:8001
+    ports: ["8002:8002"]
+    depends_on:
+      camera: { condition: service_healthy }
