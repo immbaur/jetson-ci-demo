@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Models and engines (downloaded or built, not committed)
+*.onnx
+*.engine
+*.plan
+
+# Test output
+reports/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
