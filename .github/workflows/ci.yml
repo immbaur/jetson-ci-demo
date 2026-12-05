@@ -1,0 +1,136 @@
+# Thin wrapper: every step calls a make target; this file only decides where and when.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  REGISTRY: ghcr.io/${{ github.repository }}
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  unit:
+    name: Lint + unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: make setup
+      - run: make lint
+      - run: make unit
+
+  build:
+    name: Build ${{ matrix.image }} (arm64)
+    needs: unit
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - image: camera
+            dockerfile: camera/Dockerfile
+            target: ""
+          - image: detector-cpu
+            dockerfile: detector/Dockerfile
+            target: cpu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          target: ${{ matrix.target }}
+          platforms: linux/arm64
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ matrix.image }}:${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  sil:
+    name: SIL (simulated camera + CPU inference)
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: make setup
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Run SIL suite against the images built for this commit
+        run: make sil
+      - name: Job summary
+        if: always()
+        run: cat reports/sil/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sil-report
+          path: reports/sil/
+
+  hil:
+    name: HIL (Jetson Orin, TensorRT on GPU)
+    needs: sil
+    # Only code that is already in this repo reaches the hardware, never fork PRs.
+    # Enabled with the repository variable HIL_ENABLED=true once the Jetson runner is registered.
+    if: >-
+      vars.HIL_ENABLED == 'true' &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: [self-hosted, linux, arm64, jetson-orin]
+    environment: hardware # required reviewer approves before the job starts
+    concurrency:
+      group: jetson-orin # one job on the hardware at a time
+      cancel-in-progress: false
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: make setup
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: sil-report
+          path: reference/
+      - name: Run HIL suite on the hardware
+        run: make hil
+        env:
+          REFERENCE_DETECTIONS: reference/detections.json
+      - name: Job summary
+        if: always()
+        run: cat reports/hil/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hil-report
+          path: reports/hil/
