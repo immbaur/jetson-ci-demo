@@ -97,12 +97,10 @@ jobs:
   hil:
     name: HIL (Jetson Orin, TensorRT on GPU)
     needs: sil
-    # Only code that is already in this repo reaches the hardware, never fork PRs.
-    # Enabled with the repository variable HIL_ENABLED=true once the Jetson runner is registered.
-    if: >-
-      vars.HIL_ENABLED == 'true' &&
-      (github.event_name == 'push' || github.event_name == 'workflow_dispatch' ||
-       github.event.pull_request.head.repo.full_name == github.repository)
+    # Only code on main reaches the hardware (the `hardware` environment also allows main only),
+    # never pull requests. Switched on by the repository variable HIL_ENABLED=true, which
+    # deploy/jetson/install_runner.sh sets once the Jetson runner is registered.
+    if: vars.HIL_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: [self-hosted, linux, arm64, jetson-orin]
     environment: hardware # required reviewer approves before the job starts
     concurrency:
