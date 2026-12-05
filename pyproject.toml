@@ -32,5 +32,8 @@ target-version = "py312"
 select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "camera/tests", "detector/tests"]
+# Unit tests by default; the SIL/HIL suite in tests/ needs running services (make sil / make hil).
+testpaths = ["camera/tests", "detector/tests"]
+pythonpath = [".", "camera", "detector"]
 addopts = "-ra"
+markers = ["hil: only meaningful on the real hardware (TARGET=hil)"]
