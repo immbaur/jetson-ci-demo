@@ -16,14 +16,16 @@ pytestmark = [
     pytest.mark.skipif(TARGET != "hil", reason="hardware-only check (TARGET=hil)"),
 ]
 
-# Budgets for YOLOX-S 640x640 on the Orin Nano Super (TensorRT FP16), with headroom.
-INFERENCE_BUDGET_MS = float(os.environ.get("INFERENCE_BUDGET_MS", "25"))
-TOTAL_BUDGET_MS = float(os.environ.get("TOTAL_BUDGET_MS", "80"))
+# Budgets for YOLOX-S 640x640 on the Orin Nano Super (TensorRT FP16), measured 2026-12-05:
+# inference p95 10.5 ms, total ~27 ms. Budgets leave ~2x headroom.
+INFERENCE_BUDGET_MS = float(os.environ.get("INFERENCE_BUDGET_MS", "20"))
+TOTAL_BUDGET_MS = float(os.environ.get("TOTAL_BUDGET_MS", "50"))
 LATENCY_RUNS = int(os.environ.get("LATENCY_RUNS", "60"))
 # Agreement: detections the CPU reference is confident about must appear on the GPU too.
+# Measured FP16 vs CPU: min IoU 0.967, max score difference 0.0014.
 CONFIDENT = 0.6
-AGREE_IOU = 0.85
-AGREE_SCORE_DIFF = 0.05
+AGREE_IOU = 0.9
+AGREE_SCORE_DIFF = 0.03
 
 
 def test_latency_budget(http, report):
