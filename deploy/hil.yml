@@ -1,0 +1,25 @@
+# HIL on the Jetson: camera replays the labeled test set, detector runs TensorRT on the GPU.
+# Same camera image as SIL; the detector is the tensorrt target of the same Dockerfile.
+name: jetson-ci-hil
+services:
+  camera:
+    image: ${REGISTRY:-ghcr.io/immbaur/jetson-ci-demo}/camera:${IMAGE_TAG:-local}
+    build: { context: .., dockerfile: camera/Dockerfile }
+    environment:
+      CAMERA_MODE: replay
+    volumes:
+      - ../testdata/images:/data/images:ro
+    ports: ["8001:8001"]
+  detector:
+    image: ${REGISTRY:-ghcr.io/immbaur/jetson-ci-demo}/detector-tensorrt:${IMAGE_TAG:-local}
+    build: { context: .., dockerfile: detector/Dockerfile, target: tensorrt }
+    runtime: nvidia
+    environment:
+      DETECTOR_BACKEND: tensorrt
+      CAMERA_URL: http://camera:8001
+    volumes:
+      # Engines survive between runs: building one takes ~6 minutes on the Orin Nano.
+      - ${ENGINE_CACHE:-${HOME}/.cache/jetson-ci-demo/engines}:/cache
+    ports: ["8002:8002"]
+    depends_on:
+      camera: { condition: service_healthy }
