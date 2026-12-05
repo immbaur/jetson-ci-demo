@@ -16,10 +16,14 @@ Message: the cheap stage catches functional bugs in minutes, without occupying t
 
 ## 2. Too slow for the device: SIL passes, HIL fails
 
-Switch the model to YOLOX-L (`detector/Dockerfile`: `yolox_l.onnx` and its checksum).
+Switch the model to YOLOX-L in `detector/Dockerfile`: `yolox_l.onnx`, checksum
+`7860ae79de6c89a3c1eb72ae9a2756c0ccfbe04b7791bb5880afabd97855a411`.
 
-- **SIL passes**: the bigger model still detects everything in the test set; CPU timing is not judged.
-- **HIL fails** on the latency budget: inference p95 well above the 20 ms budget on the Orin Nano.
+- **SIL passes**: the bigger model still detects everything in the test set (verified on CPU,
+  ~540 ms per frame on a laptop); SIL does not judge timing.
+- **HIL fails** on the latency budget (expected, not yet measured): YOLOX-L needs about 5x the compute of
+  YOLOX-S, so inference should land around 50 ms, far above the 20 ms budget. The first HIL run with a
+  new model also builds a new TensorRT engine, which takes several minutes.
 
 Message: only the real hardware shows whether a change fits the device. This is why HIL exists.
 
