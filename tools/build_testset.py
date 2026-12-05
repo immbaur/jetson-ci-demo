@@ -23,8 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "detector"))
 
-from app.backends import OnnxRuntimeCpu  # noqa: E402
-from app.yolox import postprocess, preprocess  # noqa: E402
+from detector_app.backends import OnnxRuntimeCpu  # noqa: E402
+from detector_app.yolox import postprocess, preprocess  # noqa: E402
 
 from tests.matching import REQUIRED_MIN_AREA, ROAD_CLASSES, area, evaluate  # noqa: E402
 
